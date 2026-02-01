@@ -1,0 +1,86 @@
+-- Brute Force Delta Loader
+local function LoadUI()
+    local player = game:GetService("Players").LocalPlayer
+    if not player then return end
+    
+    local uiParent = player:FindFirstChild("PlayerGui") or game:GetService("CoreGui")
+    
+    -- Cleanup previous attempts
+    if uiParent:FindFirstChild("revohub") then uiParent.revohub:Destroy() end
+
+    -- Locations
+    local spots = {
+        CFrame.new(-402.18, -6.34, 131.83) * CFrame.Angles(0, math.rad(-20.08), 0),
+        CFrame.new(-416.66, -6.34, -2.05) * CFrame.Angles(0, math.rad(-62.89), 0),
+        CFrame.new(-329.37, -4.68, 18.12) * CFrame.Angles(0, math.rad(-30.53), 0),
+    }
+
+    -- UI Creation
+    local sg = Instance.new("ScreenGui")
+    sg.Name = "revohub"
+    sg.Parent = uiParent
+    sg.ResetOnSpawn = false
+
+    local frame = Instance.new("Frame", sg)
+    frame.Size = UDim2.new(0, 160, 0, 110)
+    frame.Position = UDim2.new(0.5, -80, 0.4, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    frame.BorderSizePixel = 4
+    frame.BorderColor3 = Color3.fromRGB(255, 255, 0) -- NEON YELLOW
+    frame.Active = true
+    frame.Draggable = true
+
+    local title = Instance.new("TextLabel", frame)
+    title.Size = UDim2.new(1, 0, 0, 30)
+    title.BackgroundTransparency = 1
+    title.Text = "REVOHUB"
+    title.TextColor3 = Color3.fromRGB(255, 255, 0)
+    title.Font = Enum.Font.SourceSansBold
+    title.TextSize = 18
+
+    -- Teleport Once
+    local btn1 = Instance.new("TextButton", frame)
+    btn1.Size = UDim2.new(0, 140, 0, 30)
+    btn1.Position = UDim2.new(0, 10, 0, 35)
+    btn1.BackgroundColor3 = Color3.fromRGB(40, 40, 0)
+    btn1.Text = "TELEPORT ONCE"
+    btn1.TextColor3 = Color3.new(1, 1, 1)
+    btn1.Font = Enum.Font.SourceSansBold
+    btn1.MouseButton1Click:Connect(function()
+        local char = player.Character
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            local tool = player.Backpack:FindFirstChild("Flying Carpet") or char:FindFirstChild("Flying Carpet")
+            if tool then char.Humanoid:EquipTool(tool) end
+            for _, spot in pairs(spots) do
+                char.HumanoidRootPart.CFrame = spot
+                task.wait(0.15)
+            end
+        end
+    end)
+
+    -- Block All
+    local btn2 = Instance.new("TextButton", frame)
+    btn2.Size = UDim2.new(0, 140, 0, 30)
+    btn2.Position = UDim2.new(0, 10, 0, 70)
+    btn2.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+    btn2.Text = "BLOCK ALL"
+    btn2.TextColor3 = Color3.new(1, 1, 1)
+    btn2.Font = Enum.Font.SourceSansBold
+    btn2.MouseButton1Click:Connect(function()
+        for _, p in pairs(game:GetService("Players"):GetPlayers()) do
+            if p ~= player then
+                pcall(function() game:GetService("StarterGui"):SetCore("PromptBlockPlayer", p) end)
+            end
+        end
+    end)
+end
+
+-- Force Load Attempt
+task.spawn(function()
+    local attempts = 0
+    while not game:GetService("CoreGui"):FindFirstChild("revohub") and attempts < 10 do
+        pcall(LoadUI)
+        attempts = attempts + 1
+        task.wait(1)
+    end
+end)
